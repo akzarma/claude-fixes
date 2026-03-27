@@ -4,8 +4,8 @@
  * claude-fix — Community fix scripts for Claude Code bugs
  *
  * Usage:
- *   npx claude-fix conversation          Fix "400 tool use concurrency" error
- *   npx claude-fix conversation --list   List broken conversations
+ *   npx claude-fix orphaned-toolcalls          Fix "400 tool use concurrency" error
+ *   npx claude-fix orphaned-toolcalls --list   List broken conversations
  *   npx claude-fix --help                Show all available fixes
  */
 
@@ -13,14 +13,13 @@ const args = process.argv.slice(2);
 const subcommand = args.find(a => !a.startsWith('-'));
 
 const FIXES = {
-  conversation: {
+  'orphaned-toolcalls': {
     script: './fix-conversation/index.mjs',
     description: 'Fix "API Error: 400 due to tool use concurrency issues"',
-    alias: ['conv', 'convo', '400'],
+    alias: ['400', 'toolcalls'],
   },
   // Future fixes go here:
-  // compact: { script: './fix-compact/index.mjs', description: '...' },
-  // auth:    { script: './fix-auth/index.mjs', description: '...' },
+  // 'broken-compact': { script: './fix-compact/index.mjs', description: '...' },
 };
 
 function printHelp() {
@@ -38,10 +37,10 @@ function printHelp() {
     console.log('');
   }
   console.log('  \x1b[36mExamples:\x1b[0m');
-  console.log('    npx claude-fix conversation                  Auto-detect & fix');
-  console.log('    npx claude-fix conversation <session-id>     Fix specific session');
-  console.log('    npx claude-fix conversation --list           List broken sessions');
-  console.log('    npx claude-fix conversation --dry-run <id>   Analyze without fixing');
+  console.log('    npx claude-fix orphaned-toolcalls                  Auto-detect & fix');
+  console.log('    npx claude-fix orphaned-toolcalls <session-id>     Fix specific session');
+  console.log('    npx claude-fix orphaned-toolcalls --list           List broken sessions');
+  console.log('    npx claude-fix orphaned-toolcalls --dry-run <id>   Analyze without fixing');
   console.log('');
   console.log('  \x1b[36mMore info:\x1b[0m https://github.com/akzarma/claude-fixes');
   console.log('');

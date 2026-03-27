@@ -8,12 +8,12 @@ npx claude-fix <problem>
 
 ## Available Fixes
 
-### `conversation` — Fix "400 tool use concurrency" error
+### `orphaned-toolcalls` — Fix "400 tool use concurrency" error
 
 **The most reported unfixed bug in Claude Code** ([15+ GitHub issues](https://github.com/anthropics/claude-code/issues/8763), countless Reddit posts). Makes conversations permanently unresumable. `/rewind` doesn't help. `/compact` can make it worse.
 
 ```bash
-npx claude-fix conversation
+npx claude-fix orphaned-toolcalls
 ```
 
 That's it. Auto-detects your broken conversation, fixes it, gives you a resume command.
@@ -21,13 +21,13 @@ That's it. Auto-detects your broken conversation, fixes it, gives you a resume c
 #### More options
 
 ```bash
-npx claude-fix conversation                    # auto-detect & fix
-npx claude-fix conversation <session-id>       # fix specific conversation
-npx claude-fix conversation --list             # list all broken conversations
-npx claude-fix conversation --dry-run <id>     # analyze without fixing
+npx claude-fix orphaned-toolcalls                    # auto-detect & fix
+npx claude-fix orphaned-toolcalls <session-id>       # fix specific conversation
+npx claude-fix orphaned-toolcalls --list             # list all broken conversations
+npx claude-fix orphaned-toolcalls --dry-run <id>     # analyze without fixing
 ```
 
-Aliases: `conv`, `convo`, `400`
+Aliases: `400`, `toolcalls`
 
 ```bash
 npx claude-fix 400                             # same thing, shorter
