@@ -1,5 +1,5 @@
 {
-  "name": "claude-fix",
+  "name": "@akz-tools/claude-fix",
   "version": "1.0.0",
   "description": "Community fix scripts for Claude Code bugs — npx claude-fix <problem>",
   "bin": {
