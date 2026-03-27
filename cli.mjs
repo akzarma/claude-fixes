@@ -16,7 +16,7 @@ const FIXES = {
   'orphaned-toolcalls': {
     script: './fix-conversation/index.mjs',
     description: 'Fix "API Error: 400 due to tool use concurrency issues"',
-    alias: ['400', 'toolcalls'],
+    alias: [],
   },
   // Future fixes go here:
   // 'broken-compact': { script: './fix-compact/index.mjs', description: '...' },

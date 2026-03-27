@@ -3,7 +3,7 @@
 Community fix scripts for Claude Code bugs.
 
 ```bash
-npx claude-fix <problem>
+npx @akz-tools/claude-fix <fix-name> <session-id>
 ```
 
 ## Available Fixes
@@ -12,26 +12,30 @@ npx claude-fix <problem>
 
 **The most reported unfixed bug in Claude Code** ([15+ GitHub issues](https://github.com/anthropics/claude-code/issues/8763), countless Reddit posts). Makes conversations permanently unresumable. `/rewind` doesn't help. `/compact` can make it worse.
 
-```bash
-npx claude-fix orphaned-toolcalls
-```
-
-That's it. Auto-detects your broken conversation, fixes it, gives you a resume command.
-
-#### More options
+#### Usage
 
 ```bash
-npx claude-fix orphaned-toolcalls                    # auto-detect & fix
-npx claude-fix orphaned-toolcalls <session-id>       # fix specific conversation
-npx claude-fix orphaned-toolcalls --list             # list all broken conversations
-npx claude-fix orphaned-toolcalls --dry-run <id>     # analyze without fixing
+# Step 1: Find your broken session ID
+npx @akz-tools/claude-fix orphaned-toolcalls --list
+
+# Step 2: Fix it
+npx @akz-tools/claude-fix orphaned-toolcalls <session-id>
+
+# Step 3: Resume
+claude --resume <new-session-id>
 ```
 
-Aliases: `400`, `toolcalls`
+You can also dry-run to see what's wrong without fixing:
 
 ```bash
-npx claude-fix 400                             # same thing, shorter
+npx @akz-tools/claude-fix orphaned-toolcalls --dry-run <session-id>
 ```
+
+#### How to find your session ID
+
+- In Claude Code, run: `/conversations`
+- Or: `ls -lt ~/.claude/projects/*/*.jsonl | head -20`
+- Or: `npx @akz-tools/claude-fix orphaned-toolcalls --list`
 
 #### What it does
 
@@ -75,8 +79,8 @@ Found another Claude Code bug that needs a fix script? PRs welcome. Each fix goe
 
 ```
 claude-fixes/
-├── cli.mjs                    # Router — npx claude-fix <name>
-├── fix-conversation/          # Fix: 400 tool use concurrency
+├── cli.mjs                    # Router — npx @akz-tools/claude-fix <name>
+├── fix-conversation/          # Fix: orphaned-toolcalls
 │   └── index.mjs
 ├── fix-next-bug/              # Fix: next bug someone finds
 │   └── index.mjs

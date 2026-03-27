@@ -1,9 +1,9 @@
 {
   "name": "@akz-tools/claude-fix",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Community fix scripts for Claude Code bugs — npx claude-fix <problem>",
   "bin": {
-    "claude-fix": "./cli.mjs"
+    "claude-fix": "cli.mjs"
   },
   "keywords": [
     "claude-code",
@@ -17,6 +17,6 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/akzarma/claude-fixes"
+    "url": "git+https://github.com/akzarma/claude-fixes.git"
   }
 }

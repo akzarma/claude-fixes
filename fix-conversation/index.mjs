@@ -437,22 +437,21 @@ function quickScanForError(filePath) {
 
 function printUsage() {
   log('');
-  log(colors.bold('  claude-fix-conversation') + ' — Fix the "400 tool use concurrency" error');
+  log(colors.bold('  claude-fix orphaned-toolcalls') + ' — Fix the "400 tool use concurrency" error');
   log('');
   log('  ' + colors.cyan('Usage:'));
-  log('    npx claude-fix-conversation                  Auto-detect & fix broken conversation');
-  log('    npx claude-fix-conversation <session-id>     Fix specific conversation');
-  log('    npx claude-fix-conversation --list           List broken conversations');
-  log('    npx claude-fix-conversation --dry-run <id>   Analyze without fixing');
+  log('    npx @akz-tools/claude-fix orphaned-toolcalls <session-id>');
+  log('    npx @akz-tools/claude-fix orphaned-toolcalls --list');
+  log('    npx @akz-tools/claude-fix orphaned-toolcalls --dry-run <session-id>');
+  log('');
+  log('  ' + colors.cyan('How to find your session ID:'));
+  log('    1. In Claude Code, run:  /conversations');
+  log('    2. Or list sessions:     ls -lt ~/.claude/projects/*/*.jsonl | head -20');
+  log('    3. Or use --list:        npx @akz-tools/claude-fix orphaned-toolcalls --list');
   log('');
   log('  ' + colors.cyan('What it does:'));
   log('    Creates a fixed clone of your broken conversation. The original is never modified.');
   log('    Resume the fixed clone with: claude --resume <new-session-id>');
-  log('');
-  log('  ' + colors.cyan('Root cause:'));
-  log('    Claude Code runs tools concurrently, creating tree branches in the conversation.');
-  log('    When linearized for the API, tool results on sibling branches get lost. This tool');
-  log('    grafts them back from the sibling branches and rebuilds a clean message chain.');
   log('');
 }
 
@@ -469,7 +468,7 @@ function main() {
   const sessionId = args.find(a => !a.startsWith('-'));
 
   log('');
-  log(colors.bold('  claude-fix-conversation v1.0.0'));
+  log(colors.bold('  claude-fix orphaned-toolcalls v1.0.1'));
   log(colors.dim('  Fix "API Error: 400 due to tool use concurrency issues"'));
   log('');
 
@@ -499,7 +498,7 @@ function main() {
       logOk('No broken conversations found!');
     } else {
       log(`  Found ${colors.red(brokenCount + ' broken')} conversation(s).`);
-      log(`  Fix with: ${colors.cyan('npx claude-fix-conversation <session-id>')}`);
+      log(`  Fix with: ${colors.cyan('npx @akz-tools/claude-fix orphaned-toolcalls <session-id>')}`);
     }
     log('');
     process.exit(0);
@@ -510,47 +509,34 @@ function main() {
   let targetId = null;
   let targetProjectDir = null;
 
-  if (sessionId) {
-    // Find by session ID
+  if (!sessionId) {
+    logErr('Missing session ID.');
+    log('');
+    log('  ' + colors.cyan('How to find your session ID:'));
+    log('');
+    log('    1. In Claude Code, run:  ' + colors.bold('/conversations'));
+    log('    2. Or list sessions:     ls -lt ~/.claude/projects/*/*.jsonl | head -20');
+    log('    3. Or scan for broken:   ' + colors.bold('npx @akz-tools/claude-fix orphaned-toolcalls --list'));
+    log('');
+    log('  Then run:');
+    log('    ' + colors.cyan('npx @akz-tools/claude-fix orphaned-toolcalls <session-id>'));
+    log('');
+    process.exit(1);
+  }
+
+  {
     const files = findConversationFiles();
     const match = files.find(f => f.sessionId === sessionId);
     if (!match) {
       logErr(`Conversation not found: ${sessionId}`);
       log('');
-      log(`  Run ${colors.cyan('npx claude-fix-conversation --list')} to see broken conversations.`);
+      log(`  Run ${colors.cyan('npx @akz-tools/claude-fix orphaned-toolcalls --list')} to see broken conversations.`);
       log('');
       process.exit(1);
     }
     targetFile = match.filePath;
     targetId = match.sessionId;
     targetProjectDir = match.projectDir;
-  } else {
-    // Auto-detect: find the most recently broken conversation
-    log('  Auto-detecting broken conversations...');
-    const files = findConversationFiles();
-    let newest = null;
-    let newestMtime = 0;
-
-    for (const f of files) {
-      try {
-        const stat = statSync(f.filePath);
-        if (stat.mtimeMs > newestMtime && quickScanForError(f.filePath)) {
-          newest = f;
-          newestMtime = stat.mtimeMs;
-        }
-      } catch {}
-    }
-
-    if (!newest) {
-      logOk('No broken conversations found!');
-      log('');
-      process.exit(0);
-    }
-
-    targetFile = newest.filePath;
-    targetId = newest.sessionId;
-    targetProjectDir = newest.projectDir;
-    log(`  Found: ${colors.yellow(targetId)}`);
   }
 
   // Parse and diagnose
