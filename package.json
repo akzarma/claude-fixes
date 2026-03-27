@@ -1,17 +1,20 @@
 {
   "name": "@akz-tools/claude-fix",
-  "version": "1.0.1",
-  "description": "Community fix scripts for Claude Code bugs — npx claude-fix <problem>",
+  "version": "1.0.2",
+  "description": "Fix: API Error 400 due to tool use concurrency issues — repairs broken Claude Code conversations",
   "bin": {
     "claude-fix": "cli.mjs"
   },
   "keywords": [
     "claude-code",
-    "fix",
+    "api-error-400",
     "tool-use-concurrency",
-    "400-error",
+    "orphaned-toolcalls",
+    "rewind",
     "conversation-repair",
-    "orphaned-tools"
+    "claude-code-fix",
+    "tool_use",
+    "tool_result"
   ],
   "author": "akzarma",
   "license": "MIT",

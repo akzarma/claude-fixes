@@ -10,6 +10,10 @@ npx @akz-tools/claude-fix <fix-name> <session-id>
 
 ### `orphaned-toolcalls` — Fix "400 tool use concurrency" error
 
+> `API Error: 400 due to tool use concurrency issues. Run /rewind to recover the conversation.`
+
+If you're seeing this error in Claude Code and `/rewind` doesn't help — this tool fixes it.
+
 **The most reported unfixed bug in Claude Code** ([15+ GitHub issues](https://github.com/anthropics/claude-code/issues/8763), countless Reddit posts). Makes conversations permanently unresumable. `/rewind` doesn't help. `/compact` can make it worse.
 
 #### Usage
