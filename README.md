@@ -1,0 +1,88 @@
+# claude-fix
+
+Community fix scripts for Claude Code bugs.
+
+```bash
+npx claude-fix <problem>
+```
+
+## Available Fixes
+
+### `conversation` — Fix "400 tool use concurrency" error
+
+**The most reported unfixed bug in Claude Code** ([15+ GitHub issues](https://github.com/anthropics/claude-code/issues/8763), countless Reddit posts). Makes conversations permanently unresumable. `/rewind` doesn't help. `/compact` can make it worse.
+
+```bash
+npx claude-fix conversation
+```
+
+That's it. Auto-detects your broken conversation, fixes it, gives you a resume command.
+
+#### More options
+
+```bash
+npx claude-fix conversation                    # auto-detect & fix
+npx claude-fix conversation <session-id>       # fix specific conversation
+npx claude-fix conversation --list             # list all broken conversations
+npx claude-fix conversation --dry-run <id>     # analyze without fixing
+```
+
+Aliases: `conv`, `convo`, `400`
+
+```bash
+npx claude-fix 400                             # same thing, shorter
+```
+
+#### What it does
+
+Creates a **fixed clone** of your broken conversation. The original is never touched.
+
+#### Root cause
+
+Claude Code stores conversations as a **tree** (each message links to its parent via `parentUuid`). When it runs tools concurrently (e.g., two `Read` calls in parallel), it creates **branches**:
+
+```
+assistant: "Let me read both files"
+├── tool_use: Read(file_A)     ← branch 1
+│   └── tool_result: <contents of A>
+└── tool_use: Read(file_B)     ← branch 2
+    └── tool_result: <contents of B>
+        └── ... conversation continues on this branch
+```
+
+When Claude Code flattens this tree for the Anthropic API, it follows **one branch** — losing the `tool_result` on the sibling branch. The API sees a `tool_use` without a matching `tool_result` and returns **400**.
+
+User interruptions (pressing Escape) can also create consecutive same-role messages, which violate the API's alternating message requirement.
+
+**The fix:**
+1. Walks the `parentUuid` chain to find the linearized path
+2. Detects missing `tool_result` blocks and consecutive same-role messages
+3. **Grafts** missing results from sibling branches (they exist in the JSONL, just on the wrong branch)
+4. Inserts synthetic error results for truly lost tool calls
+5. Merges consecutive user messages from interruptions
+6. Rebuilds with a clean linear `parentUuid` chain
+
+#### Requirements
+
+- Node.js 18+
+- macOS or Linux
+
+---
+
+## Contributing
+
+Found another Claude Code bug that needs a fix script? PRs welcome. Each fix goes in its own directory:
+
+```
+claude-fixes/
+├── cli.mjs                    # Router — npx claude-fix <name>
+├── fix-conversation/          # Fix: 400 tool use concurrency
+│   └── index.mjs
+├── fix-next-bug/              # Fix: next bug someone finds
+│   └── index.mjs
+└── ...
+```
+
+## License
+
+MIT

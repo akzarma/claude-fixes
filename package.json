@@ -1,0 +1,22 @@
+{
+  "name": "claude-fix",
+  "version": "1.0.0",
+  "description": "Community fix scripts for Claude Code bugs — npx claude-fix <problem>",
+  "bin": {
+    "claude-fix": "./cli.mjs"
+  },
+  "keywords": [
+    "claude-code",
+    "fix",
+    "tool-use-concurrency",
+    "400-error",
+    "conversation-repair",
+    "orphaned-tools"
+  ],
+  "author": "akzarma",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/akzarma/claude-fixes"
+  }
+}
